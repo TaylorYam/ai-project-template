@@ -26,17 +26,17 @@
 | 診斷 bug | 1. 建立重現方式。2. 縮小範圍。3. 列出假設。4. 加入觀測。5. 找出根本原因。6. 確認正確行為。假設與已確認的原因分開記錄。 | 重現方式、根本原因、正確行為 | `diagnosing-bugs` |
 | Triage | 確認 Issue 的內容成立；bug 要先重現。替 Issue 分類。資訊不足時，提出具體的問題。依 [`docs/agents/triage-labels.md`](docs/agents/triage-labels.md) 套用 label。 | 已分類的 Issue | `triage` |
 | 實作 | 依 Issue 實作。行為改變時，先新增或更新測試。執行相關檢查。 | 通過檢查的變更 | `implement` |
-| 審查 | 開 PR 之前，檢查 diff 的正確性與範圍。修正發現的問題。 | 審查過的 diff | `code-review` |
+| 審查 | 開 PR 之前，在同一個 worktree 啟動一個新的 Review agent。Review agent 檢查 diff 的正確性與範圍。Review agent 只回報問題。實作 agent 修正問題。見「Agent 分工」。 | 審查過的 diff | `code-review` |
 
 #### 路線
 
-- 新功能、重要需求不明確：釐清需求 → 寫成規格 → 拆分工作（只在需要時）→ 實作 → 審查。
+- 新功能、重要需求不明確：釐清需求 → 寫成規格 → 拆分工作（只在需要時；每個子 Issue 交給新的 agent）→ 實作 → 審查。
 - 新功能、需求明確：檢查相關程式碼 → 寫成規格 → 實作 → 審查。
 - Bug、原因與正確行為都明確：檢查相關程式碼 → 寫成規格 → 實作 → 審查。合理時加入回歸測試（regression test）。
 - Bug、原因不明：診斷 bug → 寫成規格 → 實作 → 審查。
 - 外部或他人提出的 Issue：Triage → 套用 `ready-for-agent` → 實作 → 審查。
 
-Triage 主要用於他人建立的 Issue。本 agent 在「寫成規格」或「拆分工作」步驟建立的 Issue，已經可以直接實作，不需要再 triage。
+Triage 主要用於他人建立的 Issue。Agent 在「寫成規格」或「拆分工作」步驟建立的 Issue，已經可以直接實作，不需要再 triage。
 
 判斷方式：不知道**要做什麼** → 釐清需求；知道**要做什麼** → 寫成規格 → 實作；不知道 **bug 為什麼發生** → 診斷 bug；明確的 bug → 寫成規格 → 實作；外部 Issue → Triage；工作量過大 → 拆分工作。
 
@@ -67,6 +67,20 @@ Triage 主要用於他人建立的 Issue。本 agent 在「寫成規格」或「
 - 執行相關檢查；行為改變時新增或更新測試，並回報無法執行的檢查。
 - 在 PR 中連結 Issue。必要的 review 與檢查通過後才 merge。
 - 若是尚未建立預設 branch 的初始（bootstrap）repository，可依需要直接建立基準內容；之後的一般工作改用 branch 與 PR。
+
+### Agent 分工
+
+「實作 agent」是負責實作 Issue 的 agent。「Review agent」是負責「審查」步驟的 agent。
+
+- 一個 agent 只實作一個 Issue。
+- 「拆分工作」可以建立多個子 Issue。負責拆分的 agent 不實作這些子 Issue。每個子 Issue 交給一個新的 agent 實作。
+- 實作時若發現 Issue 範圍外的問題，建立新的 Issue。不要把這個問題的修正放進目前的 PR。
+- 實作 agent 在同一個 worktree 啟動一個新的 Review agent。使用不繼承上下文的 subagent，或新的 agent 工作階段。
+- Review agent 不繼承實作過程的上下文，只讀 Issue 與 diff。
+- Review agent 只回報問題，不修改檔案。實作 agent 依回報修正問題。
+- 不要輪詢 CI（反覆查詢 CI 狀態），例如不要執行 `gh pr checks --watch`。輪詢會佔住工作階段並消耗資源。
+- 開完 PR 後，回報 PR 連結，然後結束工作。
+- 使用者要求查詢 CI 時，執行一次 `gh pr checks`。
 
 ### 溝通
 
@@ -112,17 +126,17 @@ You can do each step manually. If [mattpocock/skills](https://github.com/mattpoc
 | Diagnose | 1. Make a reproduction. 2. Make the scope smaller. 3. List hypotheses. 4. Add instrumentation. 5. Find the root cause. 6. Confirm the correct behavior. Keep hypotheses separate from confirmed causes. | Reproduction, root cause, correct behavior | `diagnosing-bugs` |
 | Triage | Make sure that the Issue is valid; reproduce a bug first. Categorize the Issue. If information is missing, ask specific questions. Apply labels as [`docs/agents/triage-labels.md`](docs/agents/triage-labels.md) specifies. | Categorized Issue | `triage` |
 | Implement | Implement the Issue. If behavior changes, add or update tests first. Run the relevant checks. | A change that passes the checks | `implement` |
-| Review | Before you open a PR, examine the diff for correctness and scope. Fix the problems that you find. | A reviewed diff | `code-review` |
+| Review | Before you open a PR, start a new review agent in the same worktree. The review agent examines the diff for correctness and scope. It only reports the problems. The implementing agent fixes the problems. See "Agent roles". | A reviewed diff | `code-review` |
 
 #### Routes
 
-- New feature, important requirements unclear: Clarify → Spec → Tickets (only when necessary) → Implement → Review.
+- New feature, important requirements unclear: Clarify → Spec → Tickets (only when necessary; each child Issue goes to a new agent) → Implement → Review.
 - New feature, requirements clear: inspect relevant code → Spec → Implement → Review.
 - Bug, cause and correct behavior clear: inspect relevant code → Spec → Implement → Review. Add a regression test when reasonable.
 - Bug, cause unclear: Diagnose → Spec → Implement → Review.
 - External or incoming Issue: Triage → apply `ready-for-agent` → Implement → Review.
 
-Use Triage mainly for Issues that other people create. An Issue that this agent creates in the Spec or Tickets step is ready for implementation. It does not need triage.
+Use Triage mainly for Issues that other people create. An Issue that an agent creates in the Spec or Tickets step is ready for implementation. It does not need triage.
 
 Decision guide: unknown **what to build** → Clarify; known **what to build** → Spec → Implement; unknown **why a bug occurs** → Diagnose; clear bug → Spec → Implement; external Issue → Triage; oversized work → Tickets.
 
@@ -153,6 +167,20 @@ Keep `main` as the stable integration branch. For planned work, follow:
 - Run relevant checks; add or update tests when behavior changes and report checks that could not run.
 - Link the Issue in the PR. Merge after required review and checks pass.
 - For a bootstrap repository without an established default branch, initialize the baseline as needed; use branches and PRs for regular work afterward.
+
+### Agent roles
+
+The "implementing agent" is the agent that implements the Issue. The "review agent" is the agent that does the Review step.
+
+- One agent implements only one Issue.
+- The Tickets step can create more than one child Issue. The agent that splits the work does not implement the child Issues. Give each child Issue to a new agent.
+- If you find a problem outside the Issue scope during implementation, create a new Issue. Do not put the fix for that problem in the current PR.
+- The implementing agent starts a new review agent in the same worktree. Use a subagent that does not inherit context, or a new agent session.
+- The review agent does not inherit the implementation context. It reads only the Issue and the diff.
+- The review agent only reports problems. It does not change files. The implementing agent fixes the reported problems.
+- Do not poll CI (query the CI status again and again). For example, do not run `gh pr checks --watch`. Polling keeps the session busy and uses resources.
+- After you open the PR, report the PR link and stop.
+- If the user asks for the CI status, run `gh pr checks` one time.
 
 ### Communication
 
