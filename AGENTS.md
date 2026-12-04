@@ -78,9 +78,14 @@ Triage 主要用於他人建立的 Issue。Agent 在「寫成規格」或「拆�
 - 實作 agent 在同一個 worktree 啟動一個新的 Review agent。使用不繼承上下文的 subagent，或新的 agent 工作階段。
 - Review agent 不繼承實作過程的上下文，只讀 Issue 與 diff。
 - Review agent 只回報問題，不修改檔案。實作 agent 依回報修正問題。
+- 開 PR 時，實作 agent 在 PR 內文記錄 Review agent 回報的問題與修正方式。
 - 不要輪詢 CI（反覆查詢 CI 狀態），例如不要執行 `gh pr checks --watch`。輪詢會佔住工作階段並消耗資源。
 - 開完 PR 後，回報 PR 連結，然後結束工作。
 - 使用者要求查詢 CI 時，執行一次 `gh pr checks`。
+- 使用者通知 CI 通過後，執行一次 `gh pr checks <PR>` 確認結果。
+- 若所有檢查都通過，且實作 agent 已修正 PR 內文記錄的所有 Review 問題，執行 `gh pr merge <PR> --merge`。不要再詢問使用者。
+- 若有檢查失敗或仍在執行，或 PR 無法 merge，不要 merge。回報原因給使用者。
+- merge 完成後，回報結果給使用者。
 
 ### 溝通
 
@@ -178,9 +183,14 @@ The "implementing agent" is the agent that implements the Issue. The "review age
 - The implementing agent starts a new review agent in the same worktree. Use a subagent that does not inherit context, or a new agent session.
 - The review agent does not inherit the implementation context. It reads only the Issue and the diff.
 - The review agent only reports problems. It does not change files. The implementing agent fixes the reported problems.
+- When the implementing agent opens the PR, it records the review agent's problems and their fixes in the PR body.
 - Do not poll CI (query the CI status again and again). For example, do not run `gh pr checks --watch`. Polling keeps the session busy and uses resources.
 - After you open the PR, report the PR link and stop.
 - If the user asks for the CI status, run `gh pr checks` one time.
+- When the user tells you that CI passed, run `gh pr checks <PR>` one time to confirm the result.
+- If all checks passed and the implementing agent fixed all review problems in the PR body, run `gh pr merge <PR> --merge`. Do not ask the user again.
+- If a check failed or is still running, or the PR cannot merge, do not merge. Report the reason to the user.
+- After the merge, report the result to the user.
 
 ### Communication
 
