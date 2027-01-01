@@ -77,7 +77,7 @@ npx skills@latest update
 
 Agent 建立 Issue 之前應先依 `AGENTS.md` 的工作分流判斷路線。Agent 對話預設使用淺白的繁體中文（台灣用語）；agent 建立的 GitHub Issue 預設使用繁體中文。
 
-Agent 從實作一路做到開 PR，只在等 CI 時停一次。CI 完成後，回覆 agent「好了」，agent 會檢查結果並 merge。需要你確認的項目（例如要用 Excel 驗證的變更）會列在同一次回報。詳細規則見 `AGENTS.md` 的「Merge」段落。
+Agent 從實作一路做到開 PR，只在等 CI 時停一次。需要你確認的項目（例如要用 Excel 驗證的變更）會列在同一次回報。CI 完成，而且你確認完列出的項目後，回覆 agent「好了」。Agent 會檢查結果並 merge。詳細規則見 `AGENTS.md` 的「Merge」段落。
 
 ### Repository 導覽
 
@@ -173,7 +173,7 @@ Use the issue templates for tasks, bugs, and architecture decision proposals. Li
 
 Agents should follow the work routing (the "工作分流" section) in `AGENTS.md` before creating an Issue. Agent conversations default to plain Traditional Chinese (Taiwan usage); agent-created GitHub Issues default to Traditional Chinese.
 
-The agent works from the implementation to the open pull request without a stop. It stops only one time, to wait for CI. When CI is complete, reply "好了" (done) to the agent. The agent then checks the result and merges. The same report lists the items that you must confirm, for example a change that needs a check in Excel. For the full rules, see the "Merge" section of `AGENTS.md`.
+The agent works from the implementation to the open pull request without a stop. It stops only one time, to wait for CI. The same report lists the items that you must confirm, for example a change that needs a check in Excel. When CI is complete and you have confirmed the listed items, reply "好了" (done) to the agent. The agent then checks the result and merges. For the full rules, see the "Merge" section of `AGENTS.md`.
 
 ### Repository guide
 

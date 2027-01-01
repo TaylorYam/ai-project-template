@@ -57,7 +57,7 @@ Triage 主要用於他人建立的 Issue。Agent 在「寫成規格」或「拆�
 - Branch 名稱要能看出用途，例如 `feat/export-report` 或 `fix/timezone-boundary`。
 - 變更聚焦在對應的 Issue，並在 PR 中記錄重要的使用者可見或架構上的取捨。
 - 執行相關檢查；行為改變時新增或更新測試，並回報無法執行的檢查。
-- 在開 PR 之前，對最後一個 commit 執行專案的檢查（例如 lint 與測試）。在 PR 寫出指令、結果與 commit。
+- 在開 PR 之前，先把最新的 `main` 合併到 branch，再對最後一個 commit 執行專案的檢查（例如 lint 與測試）。檢查失敗時，先修正再開 PR。在 PR 寫出指令、結果與 commit。
 - PR 內文使用 [`.github/pull_request_template.md`](.github/pull_request_template.md) 的段落。不要改用 skill 提供的格式。
 - 在 PR 中連結 Issue。依「Merge」段落的條件 merge。
 - 若是尚未建立預設 branch 的初始（bootstrap）repository，可依需要直接建立基準內容；之後的一般工作改用 branch 與 PR。
@@ -99,12 +99,18 @@ CI 已經通過，而且沒有需要確認的項目時，不需要停下來。�
 
 1. 變更需要用 Excel 等桌面程式或真實資料驗證。Agent 自己已經驗證過時，也要列出。
 2. 工作需要修改兩個以上的 repo。在每個 PR 寫出 merge 的順序。
-3. 開 PR 前有檢查無法執行，或沒有完成審查。
-4. 有 Review 問題沒有修正。
-5. PR 內文的「還沒驗證」段落不是「無」。
-6. Issue 有 `ready-for-human` label，或使用者要求先看過 PR。
+3. 有檢查失敗而且無法修正，或有檢查無法執行。
+4. 沒有完成審查。
+5. 有 Review 問題沒有修正。
+6. PR 內文的「還沒驗證」段落不是「無」。
+7. Issue 有 `ready-for-human` label，或使用者要求先看過 PR。
 
 CI 完成的自動通知不代表使用者已經確認。收到通知時，若有還沒確認的項目，不要 merge。
+
+使用者的確認只適用於當時的 commit。確認後又 push 新的 commit 時：
+
+1. 讓 Review agent 審查新的 commit。只合併 `main` 而且沒有衝突時，不需要再審查。
+2. 若新的 commit 影響已經確認的項目，把這個項目改回還沒確認，並在下一次停頓點重新列出。
 
 ### merge 的步驟
 
@@ -116,22 +122,24 @@ CI 完成的自動通知不代表使用者已經確認。收到通知時，若�
    gh api repos/<owner>/<repo>/pulls/<PR> --jq '[.head.sha, .mergeable_state] | @tsv'
    ```
 
+   若狀態是 `dirty`（有衝突）或 `behind`，把最新的 `main` 合併到 PR 的 branch，並解決衝突。重新執行檢查並 push，然後重新執行第 1 步。若不確定衝突要保留哪一邊，停下來並回報。有衝突時，GitHub 不會執行 PR 的 CI，所以要先處理衝突。
+
 2. 查詢這個 commit 的 CI 結果：
 
    ```bash
-   gh api "repos/<owner>/<repo>/actions/runs?head_sha=<SHA>&per_page=100" --jq '.workflow_runs[] | [.name, .event, .status, .conclusion] | @tsv'
+   gh api "repos/<owner>/<repo>/actions/runs?head_sha=<SHA>&per_page=100" --jq '.workflow_runs[] | [.id, .name, .event, .status, .conclusion] | @tsv'
    ```
 
 3. 依 CI 結果決定下一步：
    - 全部是 `completed`，而且結論是 `success`、`skipped` 或 `neutral`：執行第 4 步。
    - 有 workflow 還沒完成：在「停頓點」停下來。收到 CI 完成的通知，或使用者回覆後，從第 1 步重新開始。
    - 沒有任何結果：先看 `.github/workflows/`。若有 workflow 會在這個 PR 自動執行，視為還沒完成。若沒有，執行第 4 步。
-   - 其他結果：視為檢查失敗。若原因是這次的變更，修正問題、重新執行檢查並 push，然後從第 1 步重新開始。若是其他原因（例如帳單或 runner 問題），停下來並回報。
+   - 其他結果，而且原因是這次的變更：修正問題、重新執行檢查並 push，然後從第 1 步重新開始。修正 2 次後仍然失敗時，停下來並回報。
+   - 其他結果，而且是其他原因（例如帳單或 runner 問題）：停下來並回報。使用者告知問題已經排除後，用 `gh api -X POST repos/<owner>/<repo>/actions/runs/<run id>/rerun` 重新執行 CI，然後從第 1 步重新開始。
 4. 依第 1 步的 merge 狀態決定下一步：
    - `clean`，而且沒有還沒確認的項目：執行第 5 步。
    - `clean`，但有還沒確認的項目：在「停頓點」停下來。
    - `unknown`：GitHub 還在計算。再執行第 1 步一次。若仍是 `unknown`，停下來並回報。
-   - `behind` 或 `dirty`：把最新的 `main` 合併到 PR 的 branch，並解決衝突。重新執行檢查並 push，然後從第 1 步重新開始。若不確定衝突要保留哪一邊，停下來並回報。
    - 其他狀態（例如 `blocked`、`unstable`）：停下來並回報。有 admin 權限的帳號可能略過 branch protection，所以不要嘗試 merge。
 5. 執行 merge：
 
