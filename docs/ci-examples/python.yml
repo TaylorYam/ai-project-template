@@ -1,0 +1,66 @@
+# Python 專案的 CI 範例。這個檔案在 docs/，所以 GitHub 不會執行它。
+# 使用方式：
+#   1. 複製到 .github/workflows/python.yml。
+#   2. 在 pyproject.toml 的 dev 選用相依套件加入 ruff、pytest 和 pytest-xdist。
+#   3. 依專案支援的版本修改 Python 版本清單。
+# private repo 的 CI 會使用帳號的 GitHub Actions 分鐘數。所以 PR 只跑一個 Python 版本。
+# push 到 main（merge 後）和手動執行時，才跑全部版本。
+#
+# CI example for a Python project. This file is in docs/, so GitHub does not run it.
+# To use it:
+#   1. Copy it to .github/workflows/python.yml.
+#   2. Add ruff, pytest, and pytest-xdist to the dev optional dependencies in pyproject.toml.
+#   3. Change the list of Python versions to the versions that the project supports.
+# CI of a private repository uses the GitHub Actions minutes of the account. Thus a pull request
+# runs only one Python version. A push to main (after a merge) and a manual run use all versions.
+
+name: Python
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: python-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint and test (Python ${{ matrix.python-version }})
+    # 需要 Windows 專用套件（例如 pywin32）時，改成 windows-latest。Windows 的分鐘數比 Linux 貴。
+    # Use windows-latest for Windows-only packages such as pywin32. Windows minutes cost more.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ${{ fromJSON(github.event_name == 'pull_request' && '["3.13"]' || '["3.13", "3.14", "3.15"]') }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Install Python, the package, and the development tools
+        run: |
+          uv venv --python "${{ matrix.python-version }}" .venv
+          uv pip install --python .venv -e ".[dev]"
+
+      - name: Lint
+        run: uv run --no-sync ruff check .
+
+      - name: Check formatting
+        run: uv run --no-sync ruff format --check .
+
+      # -n auto: one process for each CPU core of the runner.
+      - name: Run tests
+        run: uv run --no-sync pytest -n auto

@@ -24,9 +24,9 @@ skill 用 5 個標準 triage 角色描述 Issue 的狀態。本表把這些角�
 
 skill 提到某個角色時（例如「套用可交給 agent 的 triage label」），使用本表對應的 label 字串。
 
-要改用其他 label 名稱時，修改「本 repo 的 label」欄。
+要改用其他 label 名稱時，修改「本 repo 的 label」欄，並修改 `scripts/setup-repo.ps1` 的 label 清單。
 
-新 repo 可能還沒有這些 label。建立方式見 `README.md` 的「AI skills」段落。
+新 repo 可能還沒有這些 label。執行 `scripts/setup-repo.ps1` 建立它們。見 `README.md` 的「初始化 GitHub 設定」段落。
 
 ---
 
@@ -44,6 +44,6 @@ The skills speak in terms of five canonical triage roles. This file maps those r
 
 When a skill mentions a role (e.g. "apply the AFK-ready triage label"), use the corresponding label string from this table.
 
-Edit the "Label in our tracker" column to match whatever vocabulary you actually use.
+Edit the "Label in our tracker" column to match whatever vocabulary you actually use. Change the label list in `scripts/setup-repo.ps1` too.
 
-A new repository may not have these labels yet. See the "AI skills" section in `README.md` to create them.
+A new repository may not have these labels yet. Run `scripts/setup-repo.ps1` to create them. See the "Set up GitHub" section in `README.md`.

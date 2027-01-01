@@ -1,0 +1,8 @@
+# Windows 批次檔要用 CRLF。用 LF 時，cmd 可能讀錯標籤。
+# Windows batch files need CRLF. With LF, cmd can read the labels wrong.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Shell script 要用 LF。用 CRLF 時，bash 無法執行。
+# Shell scripts need LF. With CRLF, bash cannot run them.
+*.sh text eol=lf

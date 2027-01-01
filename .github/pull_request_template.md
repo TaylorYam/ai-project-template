@@ -1,16 +1,33 @@
-## Summary
-Describe what changed and why.
+## 摘要
 
-## Related issue
+說明改了什麼，以及為什麼要改。
+
+## 相關 Issue
+
 Closes #
 
-## Implementation notes
-Call out meaningful design choices, tradeoffs, or follow-up work.
+## 實作說明
 
-## Validation
-- [ ] Tests or checks run:
-- [ ] Documentation updated where needed
-- [ ] I reviewed the diff and removed unrelated changes
+寫出重要的設計選擇、取捨與後續工作。
 
-## Risk and rollout
-Describe user impact, migration steps, or a rollback approach. Write `None` when not applicable.
+## Review 問題與修正
+
+列出 Review agent 回報的問題與修正方式。沒有問題時寫「沒有發現問題」。
+
+| 問題 | 修正 |
+|---|---|
+|  |  |
+
+## 驗證
+
+- [ ] 已執行的測試或檢查（寫出指令、結果與 commit）：
+- [ ] 需要時已更新文件
+- [ ] 已檢查 diff，並移除無關的變更
+
+## 還沒驗證
+
+列出無法在目前環境驗證的項目、原因，以及要由誰驗證。沒有時寫「無」。
+
+## 風險與上線
+
+說明對使用者的影響、搬遷步驟或復原方式。不適用時寫「無」。
