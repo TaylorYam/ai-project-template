@@ -82,10 +82,15 @@ Triage 主要用於他人建立的 Issue。Agent 在「寫成規格」或「拆�
 
 有下面任一情況時，不要 merge。回報 PR 連結與原因，然後等使用者確認：
 
-1. 變更需要用 Excel 等桌面程式或真實資料驗證，而目前的環境無法驗證。
+1. 變更需要用 Excel 等桌面程式或真實資料驗證。Agent 自己已經驗證過時，也要停下來。
 2. 工作需要修改兩個以上的 repo。在每個 PR 寫出 merge 的順序。
 3. 有檢查失敗或無法執行。
-4. Issue 有 `ready-for-human` label，或使用者要求先看過 PR。
+4. 沒有完成審查，或有 Review 問題沒有修正。
+5. PR 內文的「還沒驗證」段落不是「無」。
+6. Issue 有 `ready-for-human` label，或使用者要求先看過 PR。
+7. 不確定是否符合「直接 merge」的條件。
+
+使用者確認可以 merge 後，從「merge 的步驟」第 1 步開始。使用者已經確認的項目，不需要再停下來。
 
 ### 直接 merge
 
@@ -94,26 +99,32 @@ Triage 主要用於他人建立的 Issue。Agent 在「寫成規格」或「拆�
 1. PR 最後一個 commit 的檢查全部通過。檢查包含開 PR 前執行的檢查，以及 PR 自動執行的 CI。
 2. Review agent 回報的問題都已經修正。
 
+### merge 的步驟
+
 使用下面的 REST API 指令。雲端工作階段可能不能使用 GitHub 的 GraphQL API，這時 `gh pr checks` 與 `gh pr merge` 會失敗。
 
-1. 取得 PR 最後一個 commit 的 SHA：
+1. 取得 PR 最後一個 commit 的 SHA 與 merge 狀態：
 
    ```bash
-   gh api repos/<owner>/<repo>/pulls/<PR> --jq .head.sha
+   gh api repos/<owner>/<repo>/pulls/<PR> --jq '[.head.sha, .mergeable_state] | @tsv'
    ```
 
-2. 查詢這個 commit 的 CI 結果一次：
+2. 查詢這個 commit 的 CI 結果：
 
    ```bash
-   gh api repos/<owner>/<repo>/commits/<SHA>/check-runs --jq '.check_runs[] | [.name, .status, .conclusion] | @tsv'
+   gh api "repos/<owner>/<repo>/actions/runs?head_sha=<SHA>&per_page=100" --jq '.workflow_runs[] | [.name, .event, .status, .conclusion] | @tsv'
    ```
 
-3. 依結果決定下一步：
+3. 依 CI 結果決定下一步：
    - 全部是 `completed`，而且結論是 `success`、`skipped` 或 `neutral`：執行第 4 步。
-   - 有檢查還在執行：回報 PR 連結，然後結束這一輪工作。收到 CI 完成的通知，或使用者告知 CI 完成後，從第 1 步重新開始。
-   - 沒有任何結果：先看 `.github/workflows/`。若有 workflow 會在這個 PR 自動執行，視為還在執行。若沒有，執行第 4 步。
+   - 有 workflow 還沒完成：回報 PR 連結，然後結束這一輪工作。收到 CI 完成的通知，或使用者告知 CI 完成後，從第 1 步重新開始。
+   - 沒有任何結果：先看 `.github/workflows/`。若有 workflow 會在這個 PR 自動執行，視為還沒完成。若沒有，執行第 4 步。
    - 其他結果：視為檢查失敗。停下來並回報。
-4. 執行 merge：
+4. 依第 1 步的 merge 狀態決定下一步：
+   - `clean`：執行第 5 步。
+   - `unknown`：GitHub 還在計算。再執行第 1 步一次。若仍是 `unknown`，停下來並回報。
+   - 其他狀態（例如 `blocked`、`dirty`、`behind`、`unstable`）：停下來並回報。有 admin 權限的帳號可能略過 branch protection，所以不要嘗試 merge。
+5. 執行 merge：
 
    ```bash
    gh api -X PUT repos/<owner>/<repo>/pulls/<PR>/merge -f merge_method=merge -f sha=<SHA>
@@ -121,7 +132,7 @@ Triage 主要用於他人建立的 Issue。Agent 在「寫成規格」或「拆�
 
    `sha` 讓 GitHub 只在 PR 的最後一個 commit 仍是這個 SHA 時才 merge。
 
-5. 回報結果給使用者。若 GitHub 拒絕 merge，回報原因，不要改用其他方式強制 merge。
+6. 回報結果給使用者。若 GitHub 拒絕 merge，回報原因，不要改用其他方式強制 merge。
 
 ## 用量控制
 

@@ -6,6 +6,6 @@
 
 ## English
 
-`AGENTS.md` is the main repository development policy. Follow its Work Routing, Issue, Debugging, Triage, Implementation, PR, Review, and communication rules.
+`AGENTS.md` is the main repository development policy. It is in Traditional Chinese. Follow its work routing (工作分流), Issue, Debugging, Triage, Implementation, PR, Review, and communication rules.
 
 @AGENTS.md

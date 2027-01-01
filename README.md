@@ -171,7 +171,7 @@ Keep `main` as the stable integration branch. Make routine changes on a task bra
 
 Use the issue templates for tasks, bugs, and architecture decision proposals. Link the issue from the pull request so the intent and implementation stay connected.
 
-Agents should follow the Work Routing in `AGENTS.md` before creating an Issue. Agent conversations default to plain Traditional Chinese (Taiwan usage); agent-created GitHub Issues default to Traditional Chinese.
+Agents should follow the work routing (the "工作分流" section) in `AGENTS.md` before creating an Issue. Agent conversations default to plain Traditional Chinese (Taiwan usage); agent-created GitHub Issues default to Traditional Chinese.
 
 When all checks pass and all review problems are fixed, the agent merges the pull request directly. The "Merge" section of `AGENTS.md` lists the cases in which the agent stops and waits for the user.
 
