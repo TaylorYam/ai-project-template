@@ -14,13 +14,29 @@
 
 1. 在 GitHub 開啟此 repository，選擇 **Use this template → Create a new repository**，設定新 repository 的擁有者、名稱、可見性與其他選項。
 2. Clone 新的 repository，並用編輯器或 coding agent 開啟。
-3. （選用）安裝 AI skills，並建立 triage label。見下方「AI skills（選用）」。
-4. 建立一個 **Project bootstrap** Issue，說明專案目的、使用者、選定的技術堆疊與第一個交付成果。
-5. 請 coding agent 閱讀 `AGENTS.md`、本 README、`.github/` 與 `docs/`，檢查 repository 後，先提出針對此專案的修改建議再動手編輯。
-6. 依專案需求調整 `.gitignore`、`.env.example`、`docs/architecture.md` 與 `.github/workflows/ci.yml`。開始開發功能前，先加入測試與該技術堆疊的品質檢查。
-7. Review 並 merge bootstrap pull request，之後透過 Issue 與 pull request 進行功能開發。
+3. 執行初始化腳本。見下方「初始化 GitHub 設定」。
+4. （選用）安裝 AI skills。見下方「AI skills（選用）」。
+5. 建立一個 **Project bootstrap** Issue，說明專案目的、使用者、選定的技術堆疊與第一個交付成果。
+6. 請 coding agent 閱讀 `AGENTS.md`、本 README、`.github/` 與 `docs/`，檢查 repository 後，先提出針對此專案的修改建議再動手編輯。
+7. 依專案需求調整 `.gitignore`、`.env.example`、`docs/architecture.md` 與 `.github/workflows/ci.yml`。Python 專案可以從 `docs/ci-examples/python.yml` 開始。開始開發功能前，先加入測試與該技術堆疊的品質檢查。
+8. Review 並 merge bootstrap pull request，之後透過 Issue 與 pull request 進行功能開發。
 
 如果 GitHub 沒有顯示 **Use this template**，擁有者可以在 **Settings → General → Template repository** 啟用。
+
+### 初始化 GitHub 設定
+
+在新 repo 的目錄執行：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-repo.ps1
+```
+
+這個腳本會做兩件事：
+
+1. 建立 Issue 範本與 triage 用到的 label。已經存在的同名 label 會更新顏色與說明。
+2. 開啟「merge 後自動刪除 branch」。
+
+需要先安裝 [GitHub CLI](https://cli.github.com/)，並登入有 admin 權限的帳號。腳本可以重複執行。在 macOS 或 Linux，先安裝 PowerShell 7，再把 `powershell` 換成 `pwsh`，並移除 `-ExecutionPolicy Bypass`。
 
 ### AI skills（選用）
 
@@ -49,30 +65,6 @@ npx skills@latest update
 
 本樣板已經在 `docs/agents/` 放好設定。再執行一次，可能會在 `CLAUDE.md` 多出一份重複的設定段落。
 
-**建立 triage label**
-
-用本樣板建立的新 repo，可能沒有 triage 需要的 label。在新 repo 的目錄執行下面的指令。`--force` 會更新已經存在的 label，不會重複建立。
-
-```bash
-gh label create needs-triage --description "Maintainer needs to evaluate this issue" --force
-```
-
-```bash
-gh label create needs-info --description "Waiting on reporter for more information" --force
-```
-
-```bash
-gh label create ready-for-agent --description "Fully specified, ready for an AFK agent" --force
-```
-
-```bash
-gh label create ready-for-human --description "Requires human implementation" --force
-```
-
-```bash
-gh label create wontfix --description "Will not be actioned" --force
-```
-
 ### 貢獻流程
 
 規劃中的變更依照以下流程：
@@ -85,15 +77,20 @@ gh label create wontfix --description "Will not be actioned" --force
 
 Agent 建立 Issue 之前應先依 `AGENTS.md` 的工作分流判斷路線。Agent 對話預設使用淺白的繁體中文（台灣用語）；agent 建立的 GitHub Issue 預設使用繁體中文。
 
+檢查全部通過，而且 Review 問題都已修正時，agent 會直接 merge PR。需要停下來等使用者確認的情況，寫在 `AGENTS.md` 的「Merge」段落。
+
 ### Repository 導覽
 
-- `AGENTS.md` — Claude Code、Codex 與人類貢獻者共用的 AI 開發政策。
+- `AGENTS.md` — Claude Code、Codex 與人類貢獻者共用的 AI 開發政策。只有繁體中文，以減少 agent 每次讀取的內容。
 - `CLAUDE.md` — Claude Code 的入口檔，會匯入 `AGENTS.md`。
 - `.github/ISSUE_TEMPLATE/` — 工作項目、錯誤回報與架構決策提案表單。
-- `.github/pull_request_template.md` — Review 檢查清單與驗證紀錄。
+- `.github/pull_request_template.md` — Review 問題與修正、驗證紀錄，以及還沒驗證的項目。
 - `.github/workflows/ci.yml` — 入門用的空白字元檢查；專案的 formatter、測試、型別檢查與建置請加在這裡。
+- `.gitattributes` — Windows 批次檔與 shell script 的換行格式。
 - `.gitignore` — 排除常見的產生檔、本機設定、憑證與執行期資料。
 - `.env.example` — 環境變數的名稱與安全佔位值；切勿放入真實機密。
+- `scripts/setup-repo.ps1` — 建立 label，並開啟 merge 後自動刪除 branch。
+- `docs/ci-examples/` — 選用的 CI 範例。GitHub 不會執行這個資料夾的檔案。
 - `docs/architecture.md` — 目前系統的概觀，以及重要設計選擇的索引。
 - `docs/adr/` — 重大架構決策的長期紀錄。
 - `docs/agents/` — mattpocock/skills 的 issue tracker、triage label 與 domain docs 設定。
@@ -113,13 +110,29 @@ A GitHub-first starting point for projects built by people and AI coding agents.
 
 1. On GitHub, open this repository and select **Use this template → Create a new repository**. Choose the new repository's owner, name, visibility, and other settings.
 2. Clone the new repository and open it in your editor or coding agent.
-3. (Optional) Install the AI skills and create the triage labels. See "AI skills (optional)" below.
-4. Create a **Project bootstrap** issue describing the purpose, users, chosen stack, and first deliverable.
-5. Ask the coding agent to read `AGENTS.md`, this README, `.github/`, and `docs/`; inspect the repository; then propose project-specific changes before editing.
-6. Tailor `.gitignore`, `.env.example`, `docs/architecture.md`, and `.github/workflows/ci.yml` to the project. Add tests and stack-specific quality checks before feature work.
-7. Review and merge the bootstrap pull request, then begin feature work through issues and pull requests.
+3. Run the setup script. See "Set up GitHub" below.
+4. (Optional) Install the AI skills. See "AI skills (optional)" below.
+5. Create a **Project bootstrap** issue describing the purpose, users, chosen stack, and first deliverable.
+6. Ask the coding agent to read `AGENTS.md`, this README, `.github/`, and `docs/`; inspect the repository; then propose project-specific changes before editing.
+7. Tailor `.gitignore`, `.env.example`, `docs/architecture.md`, and `.github/workflows/ci.yml` to the project. A Python project can start from `docs/ci-examples/python.yml`. Add tests and stack-specific quality checks before feature work.
+8. Review and merge the bootstrap pull request, then begin feature work through issues and pull requests.
 
 If GitHub does not show **Use this template**, an owner can enable it in **Settings → General → Template repository**.
+
+### Set up GitHub
+
+Run this command in the folder of the new repository:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-repo.ps1
+```
+
+The script does two things:
+
+1. It creates the labels that the issue templates and the triage workflow use. If a label with the same name exists, the script updates its color and description.
+2. It turns on automatic deletion of a branch after the merge.
+
+First install the [GitHub CLI](https://cli.github.com/) and sign in with an account that has admin rights. You can run the script again. On macOS or Linux, install PowerShell 7, replace `powershell` with `pwsh`, and remove `-ExecutionPolicy Bypass`.
 
 ### AI skills (optional)
 
@@ -148,30 +161,6 @@ npx skills@latest update
 
 This template already contains the configuration in `docs/agents/`. If you run the setup again, it can add a duplicate configuration section to `CLAUDE.md`.
 
-**Create the triage labels**
-
-A new repository made from this template may not have the labels that triage uses. Run the commands below in the new repository. The `--force` flag updates a label that already exists. It does not make a duplicate.
-
-```bash
-gh label create needs-triage --description "Maintainer needs to evaluate this issue" --force
-```
-
-```bash
-gh label create needs-info --description "Waiting on reporter for more information" --force
-```
-
-```bash
-gh label create ready-for-agent --description "Fully specified, ready for an AFK agent" --force
-```
-
-```bash
-gh label create ready-for-human --description "Requires human implementation" --force
-```
-
-```bash
-gh label create wontfix --description "Will not be actioned" --force
-```
-
 ### Contribution flow
 
 For planned changes, use:
@@ -184,15 +173,20 @@ Use the issue templates for tasks, bugs, and architecture decision proposals. Li
 
 Agents should follow the Work Routing in `AGENTS.md` before creating an Issue. Agent conversations default to plain Traditional Chinese (Taiwan usage); agent-created GitHub Issues default to Traditional Chinese.
 
+When all checks pass and all review problems are fixed, the agent merges the pull request directly. The "Merge" section of `AGENTS.md` lists the cases in which the agent stops and waits for the user.
+
 ### Repository guide
 
-- `AGENTS.md` — shared AI development policy for Claude Code, Codex, and human contributors.
+- `AGENTS.md` — shared AI development policy for Claude Code, Codex, and human contributors. It is in Traditional Chinese only, so that agents read less text in each session.
 - `CLAUDE.md` — Claude Code entry point that imports `AGENTS.md`.
 - `.github/ISSUE_TEMPLATE/` — task, bug, and architecture decision forms.
-- `.github/pull_request_template.md` — review checklist and validation record.
+- `.github/pull_request_template.md` — review problems and fixes, validation record, and items that are not verified yet.
 - `.github/workflows/ci.yml` — starter whitespace check; add the project's formatter, tests, type checks, and build here.
+- `.gitattributes` — line endings of Windows batch files and shell scripts.
 - `.gitignore` — common generated files, local configuration, credentials, and runtime data exclusions.
 - `.env.example` — names and safe placeholders for environment variables; never put real secrets here.
+- `scripts/setup-repo.ps1` — creates the labels and turns on automatic branch deletion after a merge.
+- `docs/ci-examples/` — optional CI examples. GitHub does not run the files in this folder.
 - `docs/architecture.md` — current system overview and pointers to important design choices.
 - `docs/adr/` — durable records of significant architecture decisions.
 - `docs/agents/` — issue tracker, triage label, and domain docs configuration for mattpocock/skills.

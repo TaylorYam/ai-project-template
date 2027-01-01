@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository history
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -31,6 +31,9 @@ jobs:
         run: |
           if [[ "$EVENT_NAME" == "pull_request" ]]; then
             git diff --check "${BASE_SHA}...HEAD"
+          elif [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            # A manual run has no "before" commit, so check the whole repository.
+            git diff --check "$(git hash-object -t tree /dev/null)" HEAD
           elif [[ "$BEFORE_SHA" =~ ^0+$ ]]; then
             git show --format= --check HEAD
           else
